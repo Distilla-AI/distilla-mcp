@@ -88,7 +88,7 @@ Optional:
 
 | Field | Purpose |
 | --- | --- |
-| `icon` | Relative path to icon (existing `./assets/icon.png`) |
+| `icon` | Relative path to icon (`./.claude-plugin/icon.png`, the only image path the Claude plugin directory accepts as the icon) |
 | `defaultEnabled` | Claude `defaultEnabled` |
 | `defaultPrompts` | Codex / ChatGPT default prompts (if shared) |
 | `registry.name` | Official Registry namespace (`ai.distilla/mcp`) |

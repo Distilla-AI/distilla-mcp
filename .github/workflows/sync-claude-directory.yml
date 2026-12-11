@@ -12,7 +12,7 @@ on:
     paths:
       - .claude-plugin/plugin.json
       - .mcp.json
-      - assets/icon.png
+      - .claude-plugin/icon.png
       - LICENSE
       - claude-directory/**
       - .github/workflows/sync-claude-directory.yml
@@ -44,10 +44,12 @@ jobs:
       - name: Assemble plugin files
         run: |
           out="$RUNNER_TEMP/plugin"
-          mkdir -p "$out/.claude-plugin" "$out/assets"
+          mkdir -p "$out/.claude-plugin"
           cp .claude-plugin/plugin.json "$out/.claude-plugin/plugin.json"
           cp .mcp.json "$out/.mcp.json"
-          cp assets/icon.png "$out/assets/icon.png"
+          # The directory accepts only .claude-plugin/icon.png as the plugin's icon;
+          # any other image is refused as one it cannot check.
+          cp .claude-plugin/icon.png "$out/.claude-plugin/icon.png"
           cp LICENSE "$out/LICENSE"
           cp claude-directory/README.md "$out/README.md"
           echo "PLUGIN_OUT=$out" >> "$GITHUB_ENV"
@@ -58,6 +60,8 @@ jobs:
           bad=$(find . -type f ! -name '*.md' ! -name '*.json' ! -name '*.png' ! -name LICENSE)
           if [ -n "$bad" ]; then echo "Disallowed files:"; echo "$bad"; exit 1; fi
           if grep -rIl '^#!' .; then echo "Files above start with #!"; exit 1; fi
+          images=$(find . -type f -name '*.png' ! -path './.claude-plugin/icon.png')
+          if [ -n "$images" ]; then echo "Only .claude-plugin/icon.png may be an image:"; echo "$images"; exit 1; fi
 
       - name: Validate plugin
         run: npx --yes @anthropic-ai/claude-code@latest plugin validate "$PLUGIN_OUT"
