@@ -19,11 +19,17 @@ jobs:
       - name: Validate JSON files
         run: |
           python3 -m json.tool manifest/core.json > /dev/null
-          python3 -m json.tool .claude-plugin/plugin.json > /dev/null
+          python3 -m json.tool plugin/.claude-plugin/plugin.json > /dev/null
+          python3 -m json.tool plugin/.mcp.json > /dev/null
           python3 -m json.tool .codex-plugin/plugin.json > /dev/null
           python3 -m json.tool .mcp.json > /dev/null
           python3 -m json.tool chatgpt-app-submission.json > /dev/null
       - name: Check manifests match SoT
         run: python3 scripts/generate_manifests.py --check
+      - name: Check plugin folder holds only directory-allowed files
+        run: |
+          bad=$(find plugin -type f ! -name '*.md' ! -name '*.json' ! -name '*.png' ! -name LICENSE)
+          if [ -n "$bad" ]; then echo "Disallowed files in plugin/:"; echo "$bad"; exit 1; fi
+          cmp assets/icon.png plugin/assets/icon.png
       - name: Run claude plugin validate
-        run: npx --yes @anthropic-ai/claude-code@latest plugin validate .
+        run: npx --yes @anthropic-ai/claude-code@latest plugin validate plugin

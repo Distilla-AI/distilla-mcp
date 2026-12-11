@@ -18,10 +18,14 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE_PATH = ROOT / "manifest" / "core.json"
+# The Claude plugin lives in its own folder so the Claude plugin directory
+# submission holds only Markdown, JSON, and images (no scripts or CI files).
+CLAUDE_PLUGIN_DIR = ROOT / "plugin"
 
 TARGETS = {
     "mcp": ROOT / ".mcp.json",
-    "claude": ROOT / ".claude-plugin" / "plugin.json",
+    "claude_mcp": CLAUDE_PLUGIN_DIR / ".mcp.json",
+    "claude": CLAUDE_PLUGIN_DIR / ".claude-plugin" / "plugin.json",
     "codex": ROOT / ".codex-plugin" / "plugin.json",
     "chatgpt": ROOT / "chatgpt-app-submission.json",
     "registry": ROOT / "server.json",
@@ -150,6 +154,7 @@ def project_registry(core: dict[str, Any], existing: dict[str, Any]) -> dict[str
 
 PROJECTORS = {
     "mcp": project_mcp,
+    "claude_mcp": project_mcp,
     "claude": project_claude,
     "codex": project_codex,
     "chatgpt": project_chatgpt,

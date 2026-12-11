@@ -18,7 +18,7 @@ Plugin and app metadata is duplicated across:
 | File | Role |
 | --- | --- |
 | `.mcp.json` | MCP client connect stub (`https://api.distilla.ai/mcp`) |
-| `.claude-plugin/plugin.json` | Anthropic / Claude Code plugin |
+| `plugin/.claude-plugin/plugin.json` | Anthropic / Claude Code plugin |
 | `.codex-plugin/plugin.json` | OpenAI Codex plugin (+ `com.openai` review block) |
 | `chatgpt-app-submission.json` | ChatGPT Apps SDK submission |
 | `server.json` | Official MCP Registry card (`ai.distilla/mcp`) — fully generated |
@@ -48,7 +48,8 @@ scripts/generate_manifests.py
         │
         ▼
 .mcp.json
-.claude-plugin/plugin.json
+plugin/.claude-plugin/plugin.json
+plugin/.mcp.json
 .codex-plugin/plugin.json
 chatgpt-app-submission.json
 server.json                 ← Official MCP Registry (full file from SoT)

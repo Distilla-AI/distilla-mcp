@@ -32,7 +32,7 @@ Clone this repository and load the plugin directory:
 ```bash
 git clone https://github.com/Distilla-AI/distilla-mcp.git
 cd distilla-mcp
-claude --plugin-dir .
+claude --plugin-dir plugin
 ```
 
 `--plugin-dir` loads the plugin for that session. It does not publish the plugin.
@@ -129,19 +129,23 @@ Read the [Distilla Privacy Policy](https://www.distilla.ai/privacy-policy) and t
 - To stop all data flow, disable the plugin in `/plugin` or remove the `distilla` server in `/mcp`.
 - To ask for a copy of your data or to delete it, email [support@distilla.ai](mailto:support@distilla.ai) or use [https://www.distilla.ai/contact-us](https://www.distilla.ai/contact-us).
 
+## Repository layout
+
+The Claude plugin is in the `plugin` folder. That folder holds only Markdown, JSON, and the icon, because the Claude plugin directory refuses scripts and build files from organizations that are not Verified. The repository root holds the manifest generator, the CI workflow, the Codex plugin, the ChatGPT app submission, and the MCP Registry `server.json`. Do not add scripts or other non-Markdown, non-JSON, non-image files to `plugin`.
+
 ## Validate
 
 Run the validator before you submit a commit or tag a release:
 
 ```bash
-claude plugin validate .
+claude plugin validate plugin
 ```
 
-The `Validate plugin` GitHub workflow runs the same command on each pull request and on each push to `main`. To submit the plugin, use the Claude.ai or Console plugin form. See [Submitting your plugin](https://claude.com/docs/plugins/submit).
+The `Validate plugin` GitHub workflow runs the same command on each pull request and on each push to `main`. To submit the plugin, use the Claude.ai or Console plugin form and submit the `plugin` folder, not the repository root. See [Submitting your plugin](https://claude.com/docs/plugins/submit).
 
 ## Version
 
-The plugin version is `1.0.3` in `.claude-plugin/plugin.json`. Bump that field when you want installed copies to receive a change.
+The plugin version is set in `manifest/core.json` and projected into `plugin/.claude-plugin/plugin.json` and the other platform manifests. Bump it when you want installed copies to receive a change.
 
 ## Security
 
