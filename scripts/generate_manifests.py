@@ -70,6 +70,7 @@ def project_claude(core: dict[str, Any], existing: dict[str, Any]) -> dict[str, 
     out["icon"] = core["icon"]
     out["author"] = dict(core["author"])
     out["homepage"] = core["urls"]["homepage"]
+    out["privacyPolicyUrl"] = core["urls"]["privacy"]
     out["repository"] = core["urls"]["repository"]
     out["license"] = core["license"]
     out["keywords"] = list(core["keywords"])
