@@ -1,0 +1,87 @@
+# Keeps the `claude-directory` branch in sync with the Claude plugin files on main.
+#
+# The Claude plugin directory tracks `claude-directory`, not `main`. It refuses
+# scripts, build files, and CI files from organizations that are not Verified,
+# so that branch holds only the plugin's own files (Markdown, JSON, and the icon)
+# at its root. Edit the files on main; this workflow copies them over.
+name: Sync claude-directory branch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .claude-plugin/plugin.json
+      - .mcp.json
+      - assets/icon.png
+      - LICENSE
+      - claude-directory/**
+      - .github/workflows/sync-claude-directory.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-claude-directory
+  cancel-in-progress: false
+
+env:
+  TARGET_BRANCH: claude-directory
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Assemble plugin files
+        run: |
+          out="$RUNNER_TEMP/plugin"
+          mkdir -p "$out/.claude-plugin" "$out/assets"
+          cp .claude-plugin/plugin.json "$out/.claude-plugin/plugin.json"
+          cp .mcp.json "$out/.mcp.json"
+          cp assets/icon.png "$out/assets/icon.png"
+          cp LICENSE "$out/LICENSE"
+          cp claude-directory/README.md "$out/README.md"
+          echo "PLUGIN_OUT=$out" >> "$GITHUB_ENV"
+
+      - name: Check only directory-allowed files
+        run: |
+          cd "$PLUGIN_OUT"
+          bad=$(find . -type f ! -name '*.md' ! -name '*.json' ! -name '*.png' ! -name LICENSE)
+          if [ -n "$bad" ]; then echo "Disallowed files:"; echo "$bad"; exit 1; fi
+          if grep -rIl '^#!' .; then echo "Files above start with #!"; exit 1; fi
+
+      - name: Validate plugin
+        run: npx --yes @anthropic-ai/claude-code@latest plugin validate "$PLUGIN_OUT"
+
+      - name: Commit to claude-directory branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          wt="$RUNNER_TEMP/target"
+          if git ls-remote --exit-code --heads origin "$TARGET_BRANCH" > /dev/null; then
+            git fetch origin "$TARGET_BRANCH"
+            git worktree add "$wt" -B "$TARGET_BRANCH" "origin/$TARGET_BRANCH"
+          else
+            git worktree add --detach "$wt"
+            git -C "$wt" checkout --orphan "$TARGET_BRANCH"
+          fi
+          cd "$wt"
+          git rm -rfq --ignore-unmatch .
+          git clean -fdxq
+          cp -a "$PLUGIN_OUT"/. .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "claude-directory is already up to date."
+            exit 0
+          fi
+          git commit -q -m "Sync Claude plugin from main@${GITHUB_SHA::7}"
+          git push origin "HEAD:$TARGET_BRANCH"
